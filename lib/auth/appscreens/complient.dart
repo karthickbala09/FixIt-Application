@@ -191,9 +191,10 @@ class _complientState extends State<complient> {
                                  department: selecteddept .trim(),
                                  sec: selectedsec.trim(),
                                  year: selectedyear.trim(),
-                                 issue: description.text.trim()
+                                 issue: description.text.trim(),
+                                 status : "submited",
                              );
-
+                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(content: Text("Repoted Successfully",style: TextStyle(color: Colors.white,fontSize:22),),
                                 behavior: SnackBarBehavior.floating,
@@ -206,7 +207,7 @@ class _complientState extends State<complient> {
                                   ),
 
                                 ));
-                             Navigator.pop(context);
+
                           }
                       },
 

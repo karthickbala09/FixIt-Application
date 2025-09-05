@@ -1,9 +1,13 @@
 
 import 'package:flutter/material.dart';
+import 'package:project1/Admin/AdminRegistration.dart';
+
+
 import 'package:project1/auth/firebaseauth/firebaseauth.dart';
 import 'package:project1/auth/screens/Register.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+
+import '../../Admin/nav/navigation.dart';
 import 'bottomnav.dart';
 class Login extends StatefulWidget {
   const Login({super.key});
@@ -18,6 +22,9 @@ class _LoginState extends State<Login> {
   final emaicontroller = TextEditingController();
   final passwordcontroller = TextEditingController();
   final _formkey = GlobalKey<FormState>();
+
+  String selectedRole = "student"; //
+  
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
@@ -44,9 +51,39 @@ class _LoginState extends State<Login> {
                           SizedBox(height: 40,),
                           Text("Welcome",style: TextStyle(fontSize: 42,fontWeight: FontWeight.bold,color: Colors.white),),
                           SizedBox(height: 20,),
-                          Text("LogIn",style: TextStyle(fontSize: 32,fontWeight: FontWeight.bold,color: Colors.white),)
+                          Text("LogIn",style: TextStyle(fontSize: 32,fontWeight: FontWeight.bold,color: Colors.white),),
+
+                           SizedBox(height: 50,),
+                          ToggleButtons(
+                            borderRadius: BorderRadius.circular(15),
+                            fillColor: Colors.blue,
+                            selectedColor: Colors.white,
+                            color: Colors.black,
+                            isSelected:
+                            [selectedRole=="student",
+                              selectedRole=="admin"],
+                            onPressed: (index){
+                              setState(() {
+                                selectedRole = (index==0)?"student":"admin";
+                              });
+                            },
+
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16),
+                                child: Text("Student"),
+                              ),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16),
+                                child: Text("Admin"),
+                              ),
+                            ],
+
+                          ),
+
                         ],
                       ),
+
                     ),
                   ),
                 ),
@@ -96,31 +133,49 @@ class _LoginState extends State<Login> {
                   ),
                 ),
                 SizedBox(height: 10,),
-                ElevatedButton(onPressed: () async {
-                  if(_formkey.currentState!.validate())
-                    {
-                      final mes = await Authtication().SignIn(email: emaicontroller.text.trim(), password: passwordcontroller.text.trim());
+                ElevatedButton(
+                  onPressed: () async {
+                    if (_formkey.currentState!.validate()) {
+                      String role = await Authentication().signInAndDetectRole(
+                        email: emaicontroller.text.trim(),
+                        password: passwordcontroller.text.trim(),
+                      );
 
-                     if(mes == "YES")
-                       {
-
-                         Navigator.of(context).push(MaterialPageRoute(builder: (_) => Home()));
-                       }
-                     else
-                       {
-                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                           content: Text(mes),
-                           backgroundColor: Colors.red,
-                           behavior: SnackBarBehavior.floating,
-                         ));
-                       }
+                      if (role == "student" && selectedRole == "student") {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (context) => Home()), // your home/admin screen
+                              (route) => false, // removes all previous routes (login screen)
+                        );
+                      } else if (role == "admin" && selectedRole == "admin") {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (context) => Nav()), // your home/admin screen
+                              (route) => false, // removes all previous routes (login screen)
+                        );
+                      } else if (role == "role-not-found") {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Role not assigned for this account")),
+                        );
+                      } else {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Invalid login: Wrong role selected")),
+                        );
+                      }
                     }
+                  },
 
-                }, child: Text("LogIn",style: TextStyle(color: Colors.white,fontSize: 20),),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.blueGrey,
-                  fixedSize: Size(180, 60),
-                ),),
+                  child: Text(
+                    "LogIn",
+                    style: TextStyle(color: Colors.white, fontSize: 20),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blueGrey,
+                    fixedSize: Size(180, 60),
+                  ),
+                ),
+
+
 
                 SizedBox(height: 30,),
                Padding( padding: EdgeInsets.all(12),
@@ -130,7 +185,15 @@ class _LoginState extends State<Login> {
                      Text("Don't have an Account?",style: TextStyle(fontSize: 18),),
                      GestureDetector(
                          onTap: (){
-                            Navigator.of(context).push(MaterialPageRoute(builder: (_)=>Register()));
+                           if(selectedRole=="student")
+                             {
+                               Navigator.of(context).push(MaterialPageRoute(builder: (_)=>Register()));
+                             }
+                           else
+                             {
+                               Navigator.of(context).push(MaterialPageRoute(builder: (_)=>AdminRegister()));
+
+                             }
                          },
                          child: Text(" Register",style: TextStyle(fontSize: 19,color: Colors.black,fontWeight: FontWeight.bold),))
                    ],

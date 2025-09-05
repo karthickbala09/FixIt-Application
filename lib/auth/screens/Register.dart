@@ -14,6 +14,7 @@ class _RegisterState extends State<Register> {
   final email = TextEditingController();
   final pass= TextEditingController();
   final confirmpass = TextEditingController();
+  final stdid = TextEditingController();
   final _formkey = GlobalKey<FormState>();
 
   Widget build(BuildContext context) {
@@ -49,6 +50,26 @@ class _RegisterState extends State<Register> {
                           ),
                           hintText: "Name",
               
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 320,
+                    height: 100,
+                    child: TextFormField(
+                      controller: stdid,
+                      validator: (value)=> value==null || value.isEmpty ? "Enter Student ID" : null,
+                      decoration: InputDecoration(
+                        focusColor: Colors.blueGrey,
+                        focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            borderSide: BorderSide(color: Colors.blueGrey,width: 2)
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        hintText: "Student Id",
+
                       ),
                     ),
                   ),
@@ -121,10 +142,10 @@ class _RegisterState extends State<Register> {
                   SizedBox(height: 50,),
                   ElevatedButton(onPressed: ()async{
                     if(_formkey.currentState!.validate()) {
-                      final mes = await Authtication().RegUser(email: email.text
+                      final mes = await Authentication().registerUser(email: email.text
                           .trim(),
                           password: pass.text.trim(),
-                          name: name.text.trim());
+                          name: name.text.trim(), stdid: '');
 
                       if (mes == "YES") {
                         ScaffoldMessenger.of(context).showSnackBar(SnackBar(

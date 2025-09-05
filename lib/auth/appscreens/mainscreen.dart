@@ -1,6 +1,11 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:project1/auth/Firestore_services/Database.dart';
 import 'package:project1/auth/appscreens/complient.dart';
 import 'package:project1/auth/appscreens/gridscreen.dart';
+
+import '../Firestore_services/Database.dart' as _service;
 class Mainscreen extends StatefulWidget {
   const Mainscreen({super.key});
 
@@ -17,6 +22,9 @@ final List<Map<String ,dynamic>> griditems = [
     {"Image" : "assest/plumbing.png","text" :"Plumbing"},
     {"Image" : "assest/wifi.png","text" :"Network"},
   ];
+  final uid   = FirebaseAuth.instance.currentUser!.uid;
+
+  @override
 
 
   Widget build(BuildContext context) {
@@ -27,6 +35,7 @@ final List<Map<String ,dynamic>> griditems = [
         backgroundColor: Colors.blueGrey,
         automaticallyImplyLeading: false,
         leading:  Icon(Icons.handyman_rounded,color: Colors.white,),
+
       ),
       body: ListView(
         children: [
@@ -53,10 +62,41 @@ final List<Map<String ,dynamic>> griditems = [
                   top: 60,
                   left: 10,
                   child: Icon(Icons.handyman_rounded,color: Colors.blueGrey,size: 70,)),
+
               Positioned(
-                  top: 100,
-                  left: 90,
-                  child: Text("Karthick",style: TextStyle(color: Colors.white,fontSize: 25,fontWeight: FontWeight.w500),)),
+                top: 100,
+                left: 90,
+                child: StreamBuilder<DocumentSnapshot>(
+                  stream: FirebaseFirestore.instance
+                      .collection("students")
+                      .doc(uid) // 👈 only this student
+                      .snapshots(),
+                  builder: (context, snapshot) {
+                    if (snapshot.connectionState == ConnectionState.waiting) {
+                      return CircularProgressIndicator(color: Colors.white);
+                    }
+                    if (!snapshot.hasData || !snapshot.data!.exists) {
+                      return Text(
+                        "Unknown",
+                        style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w500),
+                      );
+                    }
+
+                    // 👇 fetch the name field
+                    final name = snapshot.data!['Name'];
+
+                    return Text(
+                      name,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    );
+                  },
+                ),
+              ),
+
               Positioned(
                   top: 180,
                   left: 70,
@@ -88,4 +128,8 @@ final List<Map<String ,dynamic>> griditems = [
       ),
     );
   }
+}
+
+extension on QuerySnapshot<Map<String, dynamic>> {
+  operator [](String other) {}
 }
